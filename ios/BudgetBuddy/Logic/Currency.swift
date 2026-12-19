@@ -42,10 +42,7 @@ enum CurrencyParser {
     static func parse(_ raw: String) -> Double? {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: ",", with: "")
-        if let range = s.range(of: #"^([+-]?)\s*\$\s*"#, options: .regularExpression) {
-            let sign = s[range].first(where: { $0 == "+" || $0 == "-" }).map(String.init) ?? ""
-            s.replaceSubrange(range, with: sign)
-        } else if let range = s.range(of: #"^\$\s*([+-]?)"#, options: .regularExpression) {
+        if let range = s.range(of: #"^(?:([+-]?)\s*\$\s*|\$\s*([+-]?))"#, options: .regularExpression) {
             let sign = s[range].first(where: { $0 == "+" || $0 == "-" }).map(String.init) ?? ""
             s.replaceSubrange(range, with: sign)
         }

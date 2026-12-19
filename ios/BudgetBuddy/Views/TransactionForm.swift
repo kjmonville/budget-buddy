@@ -57,6 +57,14 @@ struct TransactionForm: View {
             } else if prev == .oneTime && next != .oneTime, let amt = CurrencyParser.parse(aAmount) {
                 aAmount = amt.asCurrencyInput
             }
+            if next != nil {
+                DispatchQueue.main.async {
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.selectAll(_:)),
+                        to: nil, from: nil, for: nil
+                    )
+                }
+            }
         }
     }
 
@@ -65,12 +73,7 @@ struct TransactionForm: View {
         Section {
             typePicker(selection: $rType)
             TextField("Name (e.g. Rent, Paycheck)", text: $rName)
-            HStack {
-                Text("$")
-                TextField("0.00", text: $rAmount)
-                    .keyboardType(.decimalPad)
-                    .focused($focusedAmount, equals: .recurring)
-            }
+            amountField(text: $rAmount, field: .recurring)
             Picker("Repeats", selection: $rRecType) {
                 ForEach(RecurrenceType.allCases, id: \.self) { t in
                     Text(t.label).tag(t)
@@ -148,17 +151,21 @@ struct TransactionForm: View {
         Section {
             typePicker(selection: $aType)
             TextField("Name (e.g. Grocery run)", text: $aName)
-            HStack {
-                Text("$")
-                TextField("0.00", text: $aAmount)
-                    .keyboardType(.decimalPad)
-                    .focused($focusedAmount, equals: .oneTime)
-            }
+            amountField(text: $aAmount, field: .oneTime)
             DatePicker("Date", selection: $aDate, displayedComponents: .date)
         }
         Section("Notes") {
             TextField("Optional", text: $aNotes, axis: .vertical)
                 .lineLimit(2...4)
+        }
+    }
+
+    private func amountField(text: Binding<String>, field: Mode) -> some View {
+        HStack {
+            Text("$")
+            TextField("0.00", text: text)
+                .keyboardType(.decimalPad)
+                .focused($focusedAmount, equals: field)
         }
     }
 

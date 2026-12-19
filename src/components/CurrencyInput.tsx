@@ -8,7 +8,6 @@ interface CurrencyInputProps {
   onBlur?: FocusEventHandler<HTMLInputElement>
   formatOnBlur?: boolean
   placeholder?: string
-  wrapperClassName?: string
   inputClassName?: string
 }
 
@@ -23,7 +22,6 @@ export default function CurrencyInput({
   onBlur,
   formatOnBlur = true,
   placeholder,
-  wrapperClassName = '',
   inputClassName = '',
 }: CurrencyInputProps) {
   const handleBlur: FocusEventHandler<HTMLInputElement> = (e) => {
@@ -37,7 +35,7 @@ export default function CurrencyInput({
   }
 
   return (
-    <div className={`relative ${wrapperClassName}`}>
+    <div className="relative">
       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 pointer-events-none">
         $
       </span>

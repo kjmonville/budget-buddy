@@ -224,7 +224,7 @@ export default function TransactionModal({
               </Field>
               {/* Amount */}
               <Field label="Amount">
-                <AmountInput value={rAmount} onChange={setRAmount} />
+                <CurrencyInput value={rAmount} onChange={setRAmount} placeholder="0.00" inputClassName="w-full" />
               </Field>
               {/* Recurrence type */}
               <Field label="Repeats">
@@ -335,7 +335,7 @@ export default function TransactionModal({
                 />
               </Field>
               <Field label="Amount">
-                <AmountInput value={aAmount} onChange={setAAmount} />
+                <CurrencyInput value={aAmount} onChange={setAAmount} placeholder="0.00" inputClassName="w-full" />
               </Field>
               <Field label="Date">
                 <input
@@ -402,16 +402,5 @@ function TypeToggle({ value, onChange }: { value: TransactionType; onChange: (v:
         </button>
       ))}
     </div>
-  )
-}
-
-function AmountInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return (
-    <CurrencyInput
-      value={value}
-      onChange={onChange}
-      placeholder="0.00"
-      inputClassName="w-full"
-    />
   )
 }

@@ -140,8 +140,8 @@ struct CalendarView: View {
                                 .focused($balanceFieldFocused)
                                 .onSubmit { commitBalance() }
                                 .onChange(of: balanceFieldFocused) { _, focused in
-                                    if !focused, balanceEditing, let amt = CurrencyParser.parse(balanceDraft) {
-                                        balanceDraft = amt.asCurrencyInput
+                                    if !focused, balanceEditing {
+                                        balanceDraft = (CurrencyParser.parse(balanceDraft) ?? store.balance.amount).asCurrencyInput
                                     }
                                 }
                                 .onAppear {
