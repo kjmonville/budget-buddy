@@ -141,12 +141,22 @@ struct ScheduleIOSTests {
         )
 
         // Slice 2c: Schedule.sortAdhoc — date descending, case-insensitive name tie-breaker, cleared stays in place
+        let clearedMid = makeAdhoc(id: "cleared-mid", name: "Cleared Hotel", date: "2026-09-20")
+        let clearedMidSkip = SkippedOccurrence(
+            id: "s-mid",
+            transaction_id: "cleared-mid",
+            transaction_type: "adhoc",
+            date: "2026-09-20",
+            mode: "cleared",
+            created_at: "2026-01-01T00:00:00Z"
+        )
+        checkEqual(Schedule.isCleared(clearedMid, skipped: [clearedMidSkip]), true, "cleared-mid is cleared")
         let adhocInput = [
             makeAdhoc(id: "past", name: "Old Bill", date: "2026-01-10"),
             makeAdhoc(id: "same-b", name: "zoning Fee", date: "2026-06-15"),
             makeAdhoc(id: "future", name: "Tax Refund", date: "2027-03-01"),
             makeAdhoc(id: "same-a", name: "Airfare", date: "2026-06-15"),
-            makeAdhoc(id: "cleared-mid", name: "Cleared Hotel", date: "2026-09-20"),
+            clearedMid,
         ]
         checkEqual(
             Schedule.sortAdhoc(adhocInput).map(\.id),

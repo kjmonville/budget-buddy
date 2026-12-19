@@ -1,6 +1,15 @@
 import type { AdhocTransaction, RecurringTransaction, SkippedOccurrence } from '../types.ts'
 import { expandRecurring } from './recurrence.ts'
 
+const GROUP_MONTHLY = 0
+const GROUP_WEEKLY = 1
+const GROUP_BIWEEKLY = 2
+const GROUP_YEARLY = 3
+
+const AFTER_LAST_DAY = 32
+const AFTER_LAST_WEEKDAY = 7
+const AFTER_LAST_MONTH = 13
+
 interface RecurringSortKey {
   group: number
   primary: number
@@ -8,24 +17,28 @@ interface RecurringSortKey {
 }
 
 function compareNames(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { sensitivity: 'base' })
+  return a.localeCompare(b, undefined, { sensitivity: 'accent' })
 }
 
 function recurringSortKey(rule: RecurringTransaction, year: number, month: number): RecurringSortKey {
   switch (rule.recurrence_type) {
     case 'monthly_fixed':
-      return { group: 0, primary: rule.day_of_month ?? 32, secondary: 0 }
+      return { group: GROUP_MONTHLY, primary: rule.day_of_month ?? AFTER_LAST_DAY, secondary: 0 }
     case 'monthly_nth_weekday': {
       const dates = expandRecurring(rule, year, month)
-      const day = dates.length > 0 ? Number(dates[0].split('-')[2]) : 32
-      return { group: 0, primary: day, secondary: 0 }
+      const day = dates.length > 0 ? Number(dates[0].split('-')[2]) : AFTER_LAST_DAY
+      return { group: GROUP_MONTHLY, primary: day, secondary: 0 }
     }
     case 'weekly':
-      return { group: 1, primary: rule.day_of_week ?? 7, secondary: 0 }
+      return { group: GROUP_WEEKLY, primary: rule.day_of_week ?? AFTER_LAST_WEEKDAY, secondary: 0 }
     case 'biweekly':
-      return { group: 2, primary: rule.day_of_week ?? 7, secondary: 0 }
+      return { group: GROUP_BIWEEKLY, primary: rule.day_of_week ?? AFTER_LAST_WEEKDAY, secondary: 0 }
     case 'yearly':
-      return { group: 3, primary: rule.month ?? 13, secondary: rule.day_of_month ?? 32 }
+      return {
+        group: GROUP_YEARLY,
+        primary: rule.month ?? AFTER_LAST_MONTH,
+        secondary: rule.day_of_month ?? AFTER_LAST_DAY,
+      }
   }
 }
 
@@ -61,5 +74,3 @@ export function isAdhocCleared(tx: AdhocTransaction, skipped: SkippedOccurrence[
     (s) => s.transaction_id === tx.id && s.date === tx.date && (s.mode ?? 'cleared') === 'cleared'
   )
 }
-
-

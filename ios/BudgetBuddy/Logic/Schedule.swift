@@ -1,6 +1,15 @@
 import Foundation
 
 enum Schedule {
+    private static let groupMonthly = 0
+    private static let groupWeekly = 1
+    private static let groupBiweekly = 2
+    private static let groupYearly = 3
+
+    private static let afterLastDay = 32
+    private static let afterLastWeekday = 7
+    private static let afterLastMonth = 13
+
     private struct RecurringSortKey {
         let group: Int
         let primary: Int
@@ -10,17 +19,21 @@ enum Schedule {
     private static func recurringSortKey(_ rule: RecurringTransaction, year: Int, month: Int) -> RecurringSortKey {
         switch rule.recurrence_type {
         case .monthly_fixed:
-            return RecurringSortKey(group: 0, primary: rule.day_of_month ?? 32, secondary: 0)
+            return RecurringSortKey(group: groupMonthly, primary: rule.day_of_month ?? afterLastDay, secondary: 0)
         case .monthly_nth_weekday:
             let dates = Recurrence.expand(rule, year: year, month: month)
-            let day = dates.first.flatMap { Int($0.split(separator: "-").last ?? "") } ?? 32
-            return RecurringSortKey(group: 0, primary: day, secondary: 0)
+            let day = dates.first.flatMap { Int($0.split(separator: "-").last ?? "") } ?? afterLastDay
+            return RecurringSortKey(group: groupMonthly, primary: day, secondary: 0)
         case .weekly:
-            return RecurringSortKey(group: 1, primary: rule.day_of_week ?? 7, secondary: 0)
+            return RecurringSortKey(group: groupWeekly, primary: rule.day_of_week ?? afterLastWeekday, secondary: 0)
         case .biweekly:
-            return RecurringSortKey(group: 2, primary: rule.day_of_week ?? 7, secondary: 0)
+            return RecurringSortKey(group: groupBiweekly, primary: rule.day_of_week ?? afterLastWeekday, secondary: 0)
         case .yearly:
-            return RecurringSortKey(group: 3, primary: rule.month ?? 13, secondary: rule.day_of_month ?? 32)
+            return RecurringSortKey(
+                group: groupYearly,
+                primary: rule.month ?? afterLastMonth,
+                secondary: rule.day_of_month ?? afterLastDay
+            )
         }
     }
 

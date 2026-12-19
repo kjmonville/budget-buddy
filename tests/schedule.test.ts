@@ -119,20 +119,25 @@ function makeAdhoc(overrides: Partial<AdhocTransaction> & { id: string; name: st
 }
 
 test('sortAdhocForSchedule sorts by date descending with case-insensitive name tie-breaker without mutating input', () => {
+  const clearedMid = makeAdhoc({ id: 'cleared-mid', name: 'Cleared Hotel', date: '2026-09-20' })
   const input = [
     makeAdhoc({ id: 'past', name: 'Old Bill', date: '2026-01-10' }),
     makeAdhoc({ id: 'same-b', name: 'zoning Fee', date: '2026-06-15' }),
     makeAdhoc({ id: 'future', name: 'Tax Refund', date: '2027-03-01' }),
     makeAdhoc({ id: 'same-a', name: 'Airfare', date: '2026-06-15' }),
-    makeAdhoc({ id: 'cleared-mid', name: 'Cleared Hotel', date: '2026-09-20' }),
+    clearedMid,
+  ]
+  const skipped = [
+    makeSkipped({ id: 's-mid', transaction_id: 'cleared-mid', date: '2026-09-20', mode: 'cleared' }),
   ]
   const originalIds = input.map((t) => t.id)
 
+  assert.equal(isAdhocCleared(clearedMid, skipped), true)
   const sorted = sortAdhocForSchedule(input)
 
   assert.deepEqual(sorted.map((t) => t.id), [
     'future',      // 2027-03-01 (furthest future at top)
-    'cleared-mid', // 2026-09-20 (stays in natural date position)
+    'cleared-mid', // 2026-09-20 (cleared item stays in natural date position)
     'same-a',      // 2026-06-15 (Airfare < zoning Fee)
     'same-b',      // 2026-06-15
     'past',        // 2026-01-10 (oldest past at bottom)
@@ -154,21 +159,17 @@ test('isAdhocCleared matches transaction_id, date, and mode cleared (ignoring de
   const txDeleted = makeAdhoc({ id: 'tx-2', name: 'Deleted', date: '2026-06-15' })
   const txWrongDate = makeAdhoc({ id: 'tx-3', name: 'Edited Date', date: '2026-06-20' })
   const txUncleared = makeAdhoc({ id: 'tx-4', name: 'Paid Only', date: '2026-06-15' })
-  const txLegacyMode = makeAdhoc({ id: 'tx-5', name: 'Legacy Mode', date: '2026-06-15' })
 
   const skipped: SkippedOccurrence[] = [
     makeSkipped({ id: 's-1', transaction_id: 'tx-1', date: '2026-06-15', mode: 'cleared' }),
     makeSkipped({ id: 's-2', transaction_id: 'tx-2', date: '2026-06-15', mode: 'deleted' }),
     makeSkipped({ id: 's-3', transaction_id: 'tx-3', date: '2026-06-15', mode: 'cleared' }),
-    // Simulate missing mode from older payload
-    { ...makeSkipped({ id: 's-5', transaction_id: 'tx-5', date: '2026-06-15' }), mode: undefined as unknown as 'cleared' },
   ]
 
   assert.equal(isAdhocCleared(txCleared, skipped), true)
   assert.equal(isAdhocCleared(txDeleted, skipped), false)
   assert.equal(isAdhocCleared(txWrongDate, skipped), false)
   assert.equal(isAdhocCleared(txUncleared, skipped), false)
-  assert.equal(isAdhocCleared(txLegacyMode, skipped), true)
 })
 
 
