@@ -50,11 +50,11 @@ struct ScheduleView: View {
     }
 
     private func recurring(_ type: TransactionType) -> [RecurringTransaction] {
-        store.recurring.filter { $0.type == type && $0.active != 0 }
+        Schedule.sortRecurring(store.recurring.filter { $0.type == type && $0.active != 0 })
     }
 
     private func adhoc(_ type: TransactionType) -> [AdhocTransaction] {
-        store.adhoc.filter { $0.type == type }
+        Schedule.sortAdhoc(store.adhoc.filter { $0.type == type })
     }
 
     private func row(_ r: RecurringTransaction) -> some View {
@@ -89,17 +89,23 @@ struct ScheduleView: View {
     }
 
     private func row(_ a: AdhocTransaction) -> some View {
-        HStack {
+        let cleared = Schedule.isCleared(a, skipped: store.skipped)
+        return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(a.name).font(.body.weight(.medium))
+                Text(a.name)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(cleared ? Color.secondary : Color.primary)
+                    .strikethrough(cleared)
                 Text(formatDate(a.date))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .strikethrough(cleared)
             }
             Spacer()
             Text((a.type == .expense ? -a.amount : a.amount).asCurrency)
                 .font(.body.weight(.semibold).monospacedDigit())
-                .foregroundStyle(a.type == .deposit ? Color.bbDeposit : Color.bbExpense)
+                .foregroundStyle(cleared ? Color.secondary : (a.type == .deposit ? Color.bbDeposit : Color.bbExpense))
+                .strikethrough(cleared)
         }
         .contentShape(Rectangle())
         .onTapGesture { onEditAdhoc(a) }

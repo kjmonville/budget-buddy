@@ -510,6 +510,7 @@ export default function App() {
         open={recurringPanelOpen}
         recurring={recurring}
         adhoc={adhoc}
+        skipped={skipped}
         onEdit={handleEditRecurring}
         onDelete={handleDeleteRecurring}
         onEditAdhoc={handleEditAdhoc}
