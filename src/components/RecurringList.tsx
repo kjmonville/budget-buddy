@@ -1,4 +1,5 @@
 import type { AdhocTransaction, RecurringTransaction } from '../types'
+import { formatCurrency } from '../lib/currency'
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -35,9 +36,6 @@ function formatDate(dateStr: string): string {
     month: 'short', day: 'numeric', year: 'numeric',
   })
 }
-
-const fmt = (n: number) =>
-  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 interface Props {
   open: boolean
@@ -138,7 +136,7 @@ function RecurringSection({
             </div>
             <div className="flex flex-col items-end gap-1.5 shrink-0">
               <span className={`text-sm font-mono font-semibold ${isDeposit ? 'text-emerald-600' : 'text-red-500'}`}>
-                {isDeposit ? '+' : '-'}${fmt(r.amount)}
+                {formatCurrency(isDeposit ? r.amount : -r.amount, { signed: true })}
               </span>
               <div className="flex gap-1">
                 <button
@@ -191,7 +189,7 @@ function AdhocSection({
             </div>
             <div className="flex flex-col items-end gap-1.5 shrink-0">
               <span className={`text-sm font-mono font-semibold ${isDeposit ? 'text-emerald-600' : 'text-red-500'}`}>
-                {isDeposit ? '+' : '-'}${fmt(t.amount)}
+                {formatCurrency(isDeposit ? t.amount : -t.amount, { signed: true })}
               </span>
               <div className="flex gap-1">
                 <button

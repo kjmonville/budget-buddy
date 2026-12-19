@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { formatCurrencyInput, parseCurrencyInput } from '../lib/currency'
+import CurrencyInput from './CurrencyInput'
 
 interface Props {
   value: number
@@ -8,19 +10,20 @@ interface Props {
 }
 
 export default function BalanceInput({ value, balanceDate, onSave, onDateClick }: Props) {
-  const [raw, setRaw] = useState(value.toFixed(2))
+  const [raw, setRaw] = useState(formatCurrencyInput(value))
   const [saving, setSaving] = useState(false)
   const savedRef = useRef(false)
 
   useEffect(() => {
-    setRaw(value.toFixed(2))
+    setRaw(formatCurrencyInput(value))
   }, [value])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      const parsed = parseFloat((e.target as HTMLInputElement).value.replace(/,/g, ''))
-      if (!isNaN(parsed)) {
+      const parsed = parseCurrencyInput(raw)
+      if (parsed !== null) {
         savedRef.current = true
+        setRaw(formatCurrencyInput(parsed))
         setSaving(true)
         onSave(parsed)
         setTimeout(() => setSaving(false), 600)
@@ -31,7 +34,7 @@ export default function BalanceInput({ value, balanceDate, onSave, onDateClick }
 
   const handleBlur = () => {
     if (!savedRef.current) {
-      setRaw(value.toFixed(2))
+      setRaw(formatCurrencyInput(value))
     }
     savedRef.current = false
   }
@@ -49,21 +52,14 @@ export default function BalanceInput({ value, balanceDate, onSave, onDateClick }
       <label className="text-sm font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">
         Today's Balance
       </label>
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 font-medium">
-          $
-        </span>
-        <input
-          type="text"
-          inputMode="decimal"
-          value={raw}
-          onChange={e => setRaw(e.target.value)}
-          onFocus={e => e.target.select()}
-          onKeyDown={handleKeyDown}
-          onBlur={handleBlur}
-          className="pl-7 pr-3 py-2 w-40 border border-gray-300 dark:border-gray-600 rounded-lg text-right font-mono text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-        />
-      </div>
+      <CurrencyInput
+        value={raw}
+        onChange={setRaw}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+        formatOnBlur={false}
+        inputClassName="w-40 text-right font-mono"
+      />
       {saving && <span className="text-xs text-indigo-500 animate-pulse">Saving…</span>}
       {!saving && formatted && (
         <button

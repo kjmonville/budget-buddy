@@ -31,6 +31,8 @@ struct TransactionForm: View {
     /// If false, the Recurring/One-Time picker is hidden (edit screens lock the mode).
     var allowModeSwitch: Bool = true
 
+    @FocusState private var focusedAmount: Mode?
+
     var body: some View {
         Form {
             if allowModeSwitch {
@@ -49,6 +51,13 @@ struct TransactionForm: View {
                 oneTimeFields
             }
         }
+        .onChange(of: focusedAmount) { prev, next in
+            if prev == .recurring && next != .recurring, let amt = CurrencyParser.parse(rAmount) {
+                rAmount = amt.asCurrencyInput
+            } else if prev == .oneTime && next != .oneTime, let amt = CurrencyParser.parse(aAmount) {
+                aAmount = amt.asCurrencyInput
+            }
+        }
     }
 
     @ViewBuilder
@@ -60,6 +69,7 @@ struct TransactionForm: View {
                 Text("$")
                 TextField("0.00", text: $rAmount)
                     .keyboardType(.decimalPad)
+                    .focused($focusedAmount, equals: .recurring)
             }
             Picker("Repeats", selection: $rRecType) {
                 ForEach(RecurrenceType.allCases, id: \.self) { t in
@@ -142,6 +152,7 @@ struct TransactionForm: View {
                 Text("$")
                 TextField("0.00", text: $aAmount)
                     .keyboardType(.decimalPad)
+                    .focused($focusedAmount, equals: .oneTime)
             }
             DatePicker("Date", selection: $aDate, displayedComponents: .date)
         }
@@ -192,7 +203,7 @@ enum TransactionFormValidator {
     ) throws -> NewRecurring {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { throw ValidationError.emptyName }
-        guard let amt = Double(amount), amt > 0 else { throw ValidationError.badAmount }
+        guard let amt = CurrencyParser.parse(amount), amt > 0 else { throw ValidationError.badAmount }
 
         let dom: Int? = [.monthly_fixed, .yearly].contains(recType) ? dayOfMonth : nil
         let m: Int? = recType == .yearly ? month : nil
@@ -227,7 +238,7 @@ enum TransactionFormValidator {
     ) throws -> NewAdhoc {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { throw ValidationError.emptyName }
-        guard let amt = Double(amount), amt > 0 else { throw ValidationError.badAmount }
+        guard let amt = CurrencyParser.parse(amount), amt > 0 else { throw ValidationError.badAmount }
         let trimmedNotes = notes.trimmingCharacters(in: .whitespaces)
         return NewAdhoc(
             type: type, name: trimmed, amount: amt,

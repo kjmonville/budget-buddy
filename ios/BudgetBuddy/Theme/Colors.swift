@@ -10,15 +10,3 @@ extension Color {
     /// Amber-500 — used for the low-balance highlight.
     static let bbWarning = Color(red: 245/255, green: 158/255, blue: 11/255)
 }
-
-extension Double {
-    /// Formats as `$1,234.56`. Negatives keep the leading minus.
-    var asCurrency: String {
-        let f = NumberFormatter()
-        f.numberStyle = .currency
-        f.currencyCode = "USD"
-        f.maximumFractionDigits = 2
-        f.minimumFractionDigits = 2
-        return f.string(from: NSNumber(value: self)) ?? "$0.00"
-    }
-}

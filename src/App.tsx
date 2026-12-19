@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { AdhocTransaction, AccountBalance, PaidOccurrence, RecurringTransaction, SkippedOccurrence, TxEntry, User } from './types'
 import * as api from './lib/api'
 import { computeAllDailyBalances, localDateStr } from './lib/balance'
+import { formatCurrency } from './lib/currency'
 import { applyTheme, getStoredTheme, type Theme } from './lib/theme'
 import BalanceInput from './components/BalanceInput'
 import BalancePanel from './components/BalancePanel'
@@ -421,7 +422,7 @@ export default function App() {
               <div className="flex items-baseline gap-1.5 whitespace-nowrap">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Low Balance</span>
                 <span className={`text-sm font-mono font-semibold tabular-nums ${lowestBalance.amount < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-800 dark:text-gray-100'}`}>
-                  {lowestBalance.amount < 0 ? '-' : ''}${Math.abs(lowestBalance.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {formatCurrency(lowestBalance.amount)}
                 </span>
                 <button
                   onClick={() => {

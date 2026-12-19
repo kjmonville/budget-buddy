@@ -112,7 +112,7 @@ struct EditTransactionSheet: View {
             mode = .recurring
             rType = r.type
             rName = r.name
-            rAmount = String(format: "%g", r.amount)
+            rAmount = r.amount.asCurrencyInput
             rRecType = r.recurrence_type
             rDayOfMonth = r.day_of_month ?? 1
             rMonth = r.month ?? 1
@@ -129,7 +129,7 @@ struct EditTransactionSheet: View {
             mode = .oneTime
             aType = a.type
             aName = a.name
-            aAmount = String(format: "%g", a.amount)
+            aAmount = a.amount.asCurrencyInput
             if let d = Calendar.parseYMD(a.date) { aDate = d }
             aNotes = a.notes ?? ""
         }

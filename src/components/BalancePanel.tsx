@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { formatCurrency } from '../lib/currency'
 
 export interface ChartPoint {
   date: Date
@@ -72,8 +73,6 @@ function BalanceChart({ series, todayIndex, height = 160 }: BalanceChartProps) {
     setHoverIdx(i >= 0 && i < series.length ? i : null)
   }
 
-  const fmtMoney = (n: number) =>
-    '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   const fmtFullDate = (d: Date) =>
     d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 
@@ -148,7 +147,7 @@ function BalanceChart({ series, todayIndex, height = 160 }: BalanceChartProps) {
             fontWeight="600"
             style={{ fontVariantNumeric: 'tabular-nums' }}
           >
-            {fmtMoney(series[lowIdx].balance)}
+            {formatCurrency(series[lowIdx].balance)}
           </text>
         </g>
 
@@ -210,7 +209,7 @@ function BalanceChart({ series, todayIndex, height = 160 }: BalanceChartProps) {
         >
           <span style={{ color: 'var(--chart-muted)' }}>{fmtFullDate(series[hoverIdx].date)}</span>
           <strong style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--chart-fg)' }}>
-            {fmtMoney(series[hoverIdx].balance)}
+            {formatCurrency(series[hoverIdx].balance)}
           </strong>
         </div>
       )}

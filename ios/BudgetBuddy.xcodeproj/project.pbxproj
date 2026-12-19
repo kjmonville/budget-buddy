@@ -20,6 +20,7 @@
 		0A00000009 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A01000009 /* Config.swift */; };
 		0A0000000A /* Recurrence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0100000A /* Recurrence.swift */; };
 		0A0000000B /* Balance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0100000B /* Balance.swift */; };
+		0A0000001B /* Currency.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0100001B /* Currency.swift */; };
 		0A0000000C /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0100000C /* Colors.swift */; };
 		0A0000000D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0100000D /* RootView.swift */; };
 		0A0000000E /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0100000E /* LoginView.swift */; };
@@ -49,6 +50,7 @@
 		0A01000009 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		0A0100000A /* Recurrence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recurrence.swift; sourceTree = "<group>"; };
 		0A0100000B /* Balance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Balance.swift; sourceTree = "<group>"; };
+		0A0100001B /* Currency.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Currency.swift; sourceTree = "<group>"; };
 		0A0100000C /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		0A0100000D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		0A0100000E /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -134,6 +136,7 @@
 			children = (
 				0A0100000A /* Recurrence.swift */,
 				0A0100000B /* Balance.swift */,
+				0A0100001B /* Currency.swift */,
 			);
 			path = Logic;
 			sourceTree = "<group>";
@@ -254,6 +257,7 @@
 				0A00000009 /* Config.swift in Sources */,
 				0A0000000A /* Recurrence.swift in Sources */,
 				0A0000000B /* Balance.swift in Sources */,
+				0A0000001B /* Currency.swift in Sources */,
 				0A0000000C /* Colors.swift in Sources */,
 				0A0000000D /* RootView.swift in Sources */,
 				0A0000000E /* LoginView.swift in Sources */,

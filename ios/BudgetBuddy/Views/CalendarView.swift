@@ -129,23 +129,33 @@ struct CalendarView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if balanceEditing {
-                        TextField("0.00", text: $balanceDraft)
-                            .keyboardType(.decimalPad)
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .submitLabel(.done)
-                            .focused($balanceFieldFocused)
-                            .onSubmit { commitBalance() }
-                            .onAppear {
-                                DispatchQueue.main.async {
-                                    UIApplication.shared.sendAction(
-                                        #selector(UIResponder.selectAll(_:)),
-                                        to: nil, from: nil, for: nil
-                                    )
+                        HStack(spacing: 2) {
+                            Text("$")
+                                .font(.system(size: 32, weight: .bold, design: .rounded))
+                                .foregroundStyle(.secondary)
+                            TextField("0.00", text: $balanceDraft)
+                                .keyboardType(.decimalPad)
+                                .font(.system(size: 32, weight: .bold, design: .rounded))
+                                .submitLabel(.done)
+                                .focused($balanceFieldFocused)
+                                .onSubmit { commitBalance() }
+                                .onChange(of: balanceFieldFocused) { _, focused in
+                                    if !focused, balanceEditing, let amt = CurrencyParser.parse(balanceDraft) {
+                                        balanceDraft = amt.asCurrencyInput
+                                    }
                                 }
-                            }
+                                .onAppear {
+                                    DispatchQueue.main.async {
+                                        UIApplication.shared.sendAction(
+                                            #selector(UIResponder.selectAll(_:)),
+                                            to: nil, from: nil, for: nil
+                                        )
+                                    }
+                                }
+                        }
                     } else {
                         Button {
-                            balanceDraft = String(format: "%.2f", store.balance.amount)
+                            balanceDraft = store.balance.amount.asCurrencyInput
                             balanceEditing = true
                             balanceFieldFocused = true
                         } label: {
@@ -242,8 +252,7 @@ struct CalendarView: View {
     // MARK: - Actions
 
     private func commitBalance() {
-        let cleaned = balanceDraft.replacingOccurrences(of: ",", with: "")
-        guard let amt = Double(cleaned) else {
+        guard let amt = CurrencyParser.parse(balanceDraft) else {
             balanceEditing = false
             return
         }

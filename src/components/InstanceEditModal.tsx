@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RecurringTransaction } from '../types'
+import { formatCurrencyInput, parseCurrencyInput } from '../lib/currency'
+import CurrencyInput from './CurrencyInput'
 
 interface Props {
   open: boolean
@@ -19,7 +21,7 @@ export default function InstanceEditModal({ open, rule, originalDate, onSave, on
   useEffect(() => {
     if (!open || !rule) return
     setDate(originalDate)
-    setAmount(String(rule.amount))
+    setAmount(formatCurrencyInput(rule.amount))
     setNotes('')
     setError('')
   }, [open, rule, originalDate])
@@ -27,8 +29,8 @@ export default function InstanceEditModal({ open, rule, originalDate, onSave, on
   if (!open || !rule) return null
 
   const handleSave = async () => {
-    const parsed = Number(amount)
-    if (!Number.isFinite(parsed) || parsed <= 0) {
+    const parsed = parseCurrencyInput(amount)
+    if (parsed === null || parsed <= 0) {
       setError('Amount must be a positive number')
       return
     }
@@ -80,14 +82,11 @@ export default function InstanceEditModal({ open, rule, originalDate, onSave, on
           </Field>
 
           <Field label="Amount">
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
+            <CurrencyInput
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className={INPUT_CLS}
+              onChange={setAmount}
+              placeholder="0.00"
+              inputClassName="w-full"
             />
           </Field>
 

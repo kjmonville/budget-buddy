@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { AdhocTransaction, RecurrenceType, RecurringTransaction, TransactionType } from '../types'
+import { formatCurrencyInput, parseCurrencyInput } from '../lib/currency'
+import CurrencyInput from './CurrencyInput'
 
 const DAYS_OF_WEEK_LABELS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MONTHS_LABELS = [
@@ -54,7 +56,7 @@ export default function TransactionModal({
   // Recurring form state
   const [rType, setRType] = useState<TransactionType>(editRecurring?.type ?? 'expense')
   const [rName, setRName] = useState(editRecurring?.name ?? '')
-  const [rAmount, setRAmount] = useState(editRecurring ? String(editRecurring.amount) : '')
+  const [rAmount, setRAmount] = useState(editRecurring ? formatCurrencyInput(editRecurring.amount) : '')
   const [rRecType, setRRecType] = useState<RecurrenceType>(editRecurring?.recurrence_type ?? 'monthly_fixed')
   const [rDayOfMonth, setRDayOfMonth] = useState(editRecurring?.day_of_month ?? 1)
   const [rMonth, setRMonth] = useState(editRecurring?.month ?? 1)
@@ -84,7 +86,7 @@ export default function TransactionModal({
       setMode('one-time')
       setAType(editAdhoc.type)
       setAName(editAdhoc.name)
-      setAAmount(String(editAdhoc.amount))
+      setAAmount(formatCurrencyInput(editAdhoc.amount))
       setADate(editAdhoc.date)
       setANotes(editAdhoc.notes ?? '')
       return
@@ -95,7 +97,7 @@ export default function TransactionModal({
     // Reset recurring fields — populate from editRecurring or clear
     setRType(editRecurring?.type ?? 'expense')
     setRName(editRecurring?.name ?? '')
-    setRAmount(editRecurring ? String(editRecurring.amount) : '')
+    setRAmount(editRecurring ? formatCurrencyInput(editRecurring.amount) : '')
     setRRecType(editRecurring?.recurrence_type ?? 'monthly_fixed')
     const dayFromDate = initialDate ? Number(initialDate.split('-')[2]) : 1
     setRDayOfMonth(editRecurring?.day_of_month ?? dayFromDate)
@@ -122,9 +124,9 @@ export default function TransactionModal({
     setError('')
     try {
       if (mode === 'recurring') {
-        const amt = parseFloat(rAmount)
+        const amt = parseCurrencyInput(rAmount)
         if (!rName.trim()) throw new Error('Name is required')
-        if (isNaN(amt) || amt <= 0) throw new Error('Amount must be a positive number')
+        if (amt === null || amt <= 0) throw new Error('Amount must be a positive number')
 
         let occurrenceCount: number | null = null
         if (rOccurrenceCount.trim()) {
@@ -153,9 +155,9 @@ export default function TransactionModal({
         }
         await onSaveRecurring(data)
       } else {
-        const amt = parseFloat(aAmount)
+        const amt = parseCurrencyInput(aAmount)
         if (!aName.trim()) throw new Error('Name is required')
-        if (isNaN(amt) || amt <= 0) throw new Error('Amount must be a positive number')
+        if (amt === null || amt <= 0) throw new Error('Amount must be a positive number')
         if (!aDate) throw new Error('Date is required')
         const adhocData = { type: aType, name: aName.trim(), amount: amt, date: aDate, notes: aNotes.trim() || null }
         if (editAdhoc && onUpdateAdhoc) {
@@ -405,17 +407,11 @@ function TypeToggle({ value, onChange }: { value: TransactionType; onChange: (v:
 
 function AmountInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="relative">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">$</span>
-      <input
-        type="number"
-        min={0}
-        step="0.01"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="0.00"
-        className="pl-7 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-      />
-    </div>
+    <CurrencyInput
+      value={value}
+      onChange={onChange}
+      placeholder="0.00"
+      inputClassName="w-full"
+    />
   )
 }

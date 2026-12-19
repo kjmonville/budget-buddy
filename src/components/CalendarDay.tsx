@@ -2,9 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { MouseEvent } from 'react'
 import type { DayBalance, TxEntry } from '../types'
-
-const fmt = (n: number) =>
-  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+import { formatCurrency } from '../lib/currency'
 
 const formatDay = (dateStr: string) =>
   new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
@@ -126,7 +124,7 @@ export default function CalendarDay({ date, day, data, isCurrentMonth, onClick, 
             negative ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300',
           ].join(' ')}
         >
-          {negative ? '-' : ''}${fmt(Math.abs(balance))}
+          {formatCurrency(balance)}
         </div>
       )}
 
@@ -244,7 +242,7 @@ function TxBadge({
         {entry.name}
         {entry.occurrencesRemaining != null ? ` [${entry.occurrencesRemaining}]` : ''}
       </span>
-      <span className="font-mono shrink-0">{isDeposit ? '+' : '-'}{fmt(entry.amount)}</span>
+      <span className="font-mono shrink-0">{formatCurrency(isDeposit ? entry.amount : -entry.amount, { signed: true })}</span>
 
       {/* Hover detail — portalled so a faded past-day cell can't dim it */}
       {tip && createPortal(
@@ -268,7 +266,7 @@ function TxBadge({
                 isDeposit ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
               ].join(' ')}
             >
-              {isDeposit ? '+' : '-'}${fmt(entry.amount)}
+              {formatCurrency(isDeposit ? entry.amount : -entry.amount, { signed: true })}
             </span>
           </div>
           <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
